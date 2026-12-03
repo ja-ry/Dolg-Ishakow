@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "548954774443",
+    "project_id": "dolg-ishakow",
+    "storage_bucket": "dolg-ishakow.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548954774443:android:64100de20378f0ad01d0ee",
+        "android_client_info": {
+          "package_name": "com.dolg.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC71rEWmdHIot99_sA3Dz4WRQ5G0aataa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:548954774443:android:150699656d91eed101d0ee",
+        "android_client_info": {
+          "package_name": "com.dolg.ishakow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC71rEWmdHIot99_sA3Dz4WRQ5G0aataa8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

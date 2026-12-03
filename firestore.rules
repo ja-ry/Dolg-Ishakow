@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isMember() {
+      return signedIn() && exists(/databases/$(database)/documents/members/$(request.auth.uid));
+    }
+    match /members/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // Member documents are provisioned manually by the project administrator.
+      allow create, update, delete: if false;
+    }
+    match /operations/{operationId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.authorUid == request.auth.uid
+        && request.resource.data.amountKopecks is int
+        && request.resource.data.amountKopecks > 0
+        && request.resource.data.type in ['CONTRIBUTION', 'PAYOUT', 'TRANSFER'];
+      // Financial history is append-only. Corrections must be new records.
+      allow update, delete: if false;
+    }
+    match /messages/{messageId} {
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.senderUid == request.auth.uid
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 4000;
+      allow update, delete: if false;
+    }
+  }
+}
