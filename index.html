@@ -1,1 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DOLG</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111318;color:#fff;font-family:Arial,sans-serif;padding:20px}
+main{max-width:500px;margin:auto}
+h1{font-size:32px;letter-spacing:3px}
+.card{background:#1d2028;padding:18px;border-radius:16px;margin:14px 0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:0;border-radius:9px;font-size:15px}
+input,select{background:#30343e;color:white}
+button{background:#d9ff55;color:#111;font-weight:bold}
+.small{color:#9ba1ad;font-size:13px}
+.value{font-size:26px;font-weight:bold;margin-top:8px}
+.row{display:flex;justify-content:space-between;margin:12px 0}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>DOLG</h1>
+<p class="small">Общий заработок · Учёт · Долги</p>
 
+<section id="auth" class="card">
+<h3>Вход в DOLG</h3>
+<input id="email" type="email" placeholder="Электронная почта">
+<input id="password" type="password" placeholder="Пароль">
+<select id="employee">
+<option value="">Кто ты?</option>
+<option>Кристина</option>
+<option>Ярик</option>
+<option>Настя</option>
+<option>Богдан</option>
+</select>
+<button id="register">Создать аккаунт</button>
+<button id="login">Войти</button>
+<p id="authMsg" class="small"></p>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<div class="row"><span>Пользователь</span><b id="who"></b></div>
+<button id="logout">Выйти</button>
+</div>
+
+<div class="card">
+<h3>Общий заработок за день</h3>
+<input type="date" id="day">
+<div class="value" id="total">0 ₽</div>
+<div class="row"><span>Налог 13%</span><b id="tax">0 ₽</b></div>
+<div class="row"><span>После налога</span><b id="net">0 ₽</b></div>
+<div class="row"><span>Доля каждого</span><b id="share">0 ₽</b></div>
+</div>
+
+<div class="card">
+<h3>Добавить заработок</h3>
+<input id="amount" type="number" min="1" placeholder="Сумма в рублях">
+<button id="add">Добавить</button>
+<p id="msg" class="small"></p>
+</div>
+
+<div class="card">
+<h3>Взносы за выбранный день</h3>
+<div id="entries" class="small">Загрузка...</div>
+</div>
+</section>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+ getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,
+ onAuthStateChanged,signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+ getFirestore,doc,setDoc,addDoc,collection,onSnapshot,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCzVQ20u8cTeomy3G8qj9eK-Y-oQyqjPFA",
+ authDomain:"dolg-ishakow.firebaseapp.com",
+ projectId:"dolg-ishakow",
+ storageBucket:"dolg-ishakow.firebasestorage.app",
+ messagingSenderId:"548954774443",
+ appId:"1:548954774443:web:da4dc3b7ce3c4cd201d0ee"
+};
+
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
+const today=()=>{
+ const d=new Date();
+ return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+$("day").value=today();
+
+let currentName="";
+let allEntries=[];
+let stopListening=null;
+
+$("register").onclick=async()=>{
+ try{
+  const name=$("employee").value;
+  if(!name) throw Error("Выбери своё имя");
+  const cred=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);
+  await setDoc(doc(db,"users",cred.user.uid),{name});
+ }catch(e){$("authMsg").textContent=e.message}
+};
+
+$("login").onclick=async()=>{
+ try{
+  await signInWithEmailAndPassword(auth,$("email").value,$("password").value);
+ }catch(e){$("authMsg").textContent=e.message}
+};
+
+$("logout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,async user=>{
+ if(stopListening){stopListening();stopListening=null}
+ if(!user){
+  $("auth").classList.remove("hidden");
+  $("app").classList.add("hidden");
+  return;
+ }
+ try{
+  const {getDoc}=await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  const profile=await getDoc(doc(db,"users",user.uid));
+  if(!profile.exists()) throw Error("Профиль не найден");
+  currentName=profile.data().name;
+  $("who").textContent=currentName;
+  $("auth").classList.add("hidden");
+  $("app").classList.remove("hidden");
+
+  stopListening=onSnapshot(collection(db,"entries"),snapshot=>{
+   allEntries=snapshot.docs.map(d=>d.data());
+   render();
+  },e=>{$("entries").textContent="Ошибка доступа к базе: "+e.message});
+ }catch(e){
+  $("authMsg").textContent=e.message;
+ }
+});
+
+function render(){
+ const selected=$("day").value;
+ const list=allEntries.filter(x=>x.day===selected);
+ const total=list.reduce((s,x)=>s+Number(x.amount||0),0);
+ const tax=Math.round(total*.13*100)/100;
+ const net=total-tax;
+ $("total").textContent=total.toLocaleString("ru-RU")+" ₽";
+ $("tax").textContent=tax.toLocaleString("ru-RU")+" ₽";
+ $("net").textContent=net.toLocaleString("ru-RU")+" ₽";
+ $("share").textContent=(net/4).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽";
+ $("entries").replaceChildren();
+ if(!list.length){$("entries").textContent="Пока нет взносов";return}
+ list.forEach(x=>{
+  const line=document.createElement("div");
+  line.className="row";
+  const name=document.createElement("span");
+  name.textContent=x.name;
+  const amount=document.createElement("b");
+  amount.textContent=Number(x.amount).toLocaleString("ru-RU")+" ₽";
+  line.append(name,amount);
+  $("entries").append(line);
+ });
+}
+
+$("day").onchange=render;
+
+$("add").onclick=async()=>{
+ try{
+  const amount=Number($("amount").value);
+  if(!Number.isFinite(amount)||amount<=0) throw Error("Введи сумму больше нуля");
+  await addDoc(collection(db,"entries"),{
+   uid:auth.currentUser.uid,
+   name:currentName,
+   amount,
+   day:$("day").value,
+   createdAt:serverTimestamp()
+  });
+  $("amount").value="";
+  $("msg").textContent="Взнос добавлен";
+ }catch(e){$("msg").textContent=e.message}
+};
+</script>
+</body>
+</html>
