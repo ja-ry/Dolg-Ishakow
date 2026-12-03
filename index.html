@@ -275,7 +275,7 @@ function calculateBalances(){
  const total=Object.values(gross).reduce((a,b)=>a+b,0);
  const share=total*.87/4;
 
- names.forEach(n=>balance[n]+=gross[n]*.87-share);
+ names.forEach(n=>balance[n]+=share-gross[n]*.87-);
 
  /* Ранее внесённые вручную долги тоже учитываются */
  debts.forEach(d=>{
