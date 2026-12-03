@@ -2,45 +2,41 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DOLG</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#101116;color:#f5f5f7;font-family:Arial,sans-serif}
 main{max-width:520px;margin:auto;padding:20px 16px 100px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+header{display:flex;justify-content:space-between;margin-bottom:24px}
 .logo{font-size:27px;font-weight:900;letter-spacing:3px}
 .muted{color:#9295a1;font-size:13px}
 .card{background:#1b1d25;border:1px solid #292c36;border-radius:17px;padding:17px;margin:13px 0}
-h2{font-size:23px;margin:8px 0}
-h3{font-size:16px;margin:4px 0 15px}
-.big{font-size:32px;font-weight:800;margin:12px 0}
+h2{font-size:23px}
+h3{font-size:16px}
+.big{font-size:30px;font-weight:800;margin:12px 0}
 .row{display:flex;justify-content:space-between;gap:12px;margin:13px 0}
 input,select,button{width:100%;padding:14px;margin:6px 0;border:0;border-radius:10px;font-size:15px}
 input,select{background:#292c36;color:white}
-button{background:#d9ff55;color:#111;font-weight:bold;cursor:pointer}
-button.secondary{background:#30333e;color:white}
-button:disabled{opacity:.5}
+button{background:#d9ff55;color:#111;font-weight:bold}
+.secondary{background:#30333e;color:white}
+.hidden{display:none!important}
+.line{height:1px;background:#30323b;margin:14px 0}
+.positive{color:#d9ff55}
+.negative{color:#ff8585}
 nav{position:fixed;bottom:0;left:0;right:0;background:#191b22;border-top:1px solid #30323b;display:flex;justify-content:center;z-index:5}
 nav button{max-width:173px;background:transparent;color:#9295a1;border-radius:0;margin:0;padding:16px 4px;font-size:13px}
 nav button.active{color:#d9ff55}
-.hidden{display:none!important}
-.line{height:1px;background:#30323b;margin:14px 0}
+.messages{max-height:48vh;overflow:auto}
 .message{background:#292c36;padding:12px;border-radius:12px;margin:9px 0;overflow-wrap:anywhere}
 .message.mine{background:#343d24}
 .message small{color:#a6a9b3}
-.messages{max-height:48vh;overflow:auto}
-.positive{color:#d9ff55}
-.negative{color:#ff8585}
 </style>
 </head>
 <body>
 <main>
 <header>
- <div>
-  <div class="logo">DOLG</div>
-  <div class="muted" id="userLabel">Общий учёт</div>
- </div>
+ <div><div class="logo">DOLG</div><div class="muted" id="userLabel">Общий учёт</div></div>
  <div class="muted">4 сотрудника</div>
 </header>
 
@@ -50,10 +46,8 @@ nav button.active{color:#d9ff55}
  <input id="password" type="password" placeholder="Пароль">
  <select id="employee">
   <option value="">Кто ты?</option>
-  <option>Кристина</option>
-  <option>Ярик</option>
-  <option>Настя</option>
-  <option>Богдан</option>
+  <option>Кристина</option><option>Ярик</option>
+  <option>Настя</option><option>Богдан</option>
  </select>
  <button id="register">Создать аккаунт</button>
  <button class="secondary" id="login">Войти</button>
@@ -62,7 +56,6 @@ nav button.active{color:#d9ff55}
 
 <section id="income" class="hidden">
  <h2>Доход за день</h2>
- <p class="muted">Общий заработок команды</p>
  <div class="card">
   <input type="date" id="day">
   <div class="muted">Общий доход</div>
@@ -74,22 +67,21 @@ nav button.active{color:#d9ff55}
   <div class="big positive" id="share">0 ₽</div>
  </div>
  <div class="card">
-  <h3>Добавить свой заработок</h3>
+  <h3>Добавить заработок</h3>
   <input id="amount" type="number" min="1" placeholder="Сумма в рублях">
   <button id="addIncome">Добавить доход</button>
   <p class="muted" id="incomeMsg"></p>
  </div>
  <div class="card">
-  <h3>Взносы команды</h3>
+  <h3>Взносы команды за день</h3>
   <div id="entries" class="muted">Загрузка...</div>
  </div>
 </section>
 
 <section id="chat" class="hidden">
  <h2>Общий чат</h2>
- <p class="muted">Сообщения команды DOLG</p>
  <div class="card">
-  <div class="messages" id="messages">Загрузка чата...</div>
+  <div class="messages" id="messages">Загрузка...</div>
   <div class="line"></div>
   <input id="chatInput" maxlength="1000" placeholder="Написать сообщение...">
   <button id="sendMessage">Отправить</button>
@@ -102,33 +94,16 @@ nav button.active{color:#d9ff55}
  <div class="card">
   <div class="muted">Ты вошёл как</div>
   <div class="big" id="profileName">—</div>
-  <button class="secondary" id="logout">Выйти из аккаунта</button>
+  <button class="secondary" id="logout">Выйти</button>
  </div>
  <div class="card">
   <h3>Твои долги</h3>
-  <div id="debtSummary" class="muted">Загрузка...</div>
+  <p class="muted">Долги рассчитываются по взносам, налогам, долям и подтверждённым выплатам.</p>
+  <div id="debtSummary">Загрузка...</div>
  </div>
  <div class="card">
-  <h3>Добавить долг</h3>
-  <p class="muted">Укажи, кто кому должен. Запись попадёт в общий учёт.</p>
-  <label class="muted">Кто должен?</label>
-  <select id="debtor">
-   <option>Кристина</option><option>Ярик</option>
-   <option>Настя</option><option>Богдан</option>
-  </select>
-  <label class="muted">Кому должен?</label>
-  <select id="creditor">
-   <option>Богдан</option><option>Кристина</option>
-   <option>Ярик</option><option>Настя</option>
-  </select>
-  <input id="debtAmount" type="number" min="1" placeholder="Сумма долга в рублях">
-  <input id="debtNote" maxlength="150" placeholder="Комментарий (необязательно)">
-  <button id="addDebt">Записать долг</button>
-  <p class="muted" id="debtMsg"></p>
- </div>
- <div class="card">
-  <h3>История долгов</h3>
-  <div id="debtHistory" class="muted">Загрузка...</div>
+  <h3>История выплат</h3>
+  <div id="paymentHistory" class="muted">Загрузка...</div>
  </div>
 </section>
 </main>
@@ -147,7 +122,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
  getFirestore,doc,setDoc,getDoc,addDoc,collection,
- onSnapshot,serverTimestamp,query,orderBy,limit
+ onSnapshot,serverTimestamp,query,orderBy,limit,writeBatch
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig={
@@ -164,16 +139,13 @@ const auth=getAuth(app);
 const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 const names=["Кристина","Ярик","Настя","Богдан"];
-let me="";
-let entries=[];
-let debts=[];
-let stops=[];
-
 const money=n=>Number(n||0).toLocaleString("ru-RU",{maximumFractionDigits:2})+" ₽";
-const today=()=>{
+let me="",entries=[],debts=[],payments=[],stops=[];
+
+function today(){
  const d=new Date();
  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-};
+}
 $("day").value=today();
 
 function showTab(tab){
@@ -201,15 +173,12 @@ onAuthStateChanged(auth,async user=>{
  stops=[];
  if(!user){
   $("auth").classList.remove("hidden");
-  $("income").classList.add("hidden");
-  $("chat").classList.add("hidden");
-  $("profile").classList.add("hidden");
-  $("bottomNav").classList.add("hidden");
+  ["income","chat","profile","bottomNav"].forEach(x=>$(x).classList.add("hidden"));
   return;
  }
  try{
   const profile=await getDoc(doc(db,"users",user.uid));
-  if(!profile.exists())throw Error("Профиль не найден. Выйди и зарегистрируйся заново.");
+  if(!profile.exists())throw Error("Профиль не найден");
   me=profile.data().name;
   $("userLabel").textContent=me;
   $("profileName").textContent=me;
@@ -219,7 +188,7 @@ onAuthStateChanged(auth,async user=>{
 
   stops.push(onSnapshot(collection(db,"entries"),s=>{
    entries=s.docs.map(d=>({...d.data(),id:d.id}));
-   renderIncome();
+   renderIncome();renderDebts();
   },e=>$("entries").textContent=e.message));
 
   stops.push(onSnapshot(collection(db,"debts"),s=>{
@@ -227,22 +196,22 @@ onAuthStateChanged(auth,async user=>{
    renderDebts();
   },e=>$("debtSummary").textContent=e.message));
 
-  const chatQuery=query(collection(db,"messages"),orderBy("createdAt","asc"),limit(100));
-  stops.push(onSnapshot(chatQuery,s=>{
-   const box=$("messages");
-   box.replaceChildren();
+  stops.push(onSnapshot(collection(db,"payments"),s=>{
+   payments=s.docs.map(d=>({...d.data(),id:d.id}));
+   renderDebts();renderPaymentHistory();
+  },e=>$("paymentHistory").textContent=e.message));
+
+  const q=query(collection(db,"messages"),orderBy("createdAt","asc"),limit(100));
+  stops.push(onSnapshot(q,s=>{
+   const box=$("messages");box.replaceChildren();
    s.docs.forEach(d=>{
-    const m=d.data();
-    const item=document.createElement("div");
+    const m=d.data(),item=document.createElement("div");
     item.className="message"+(m.uid===user.uid?" mine":"");
-    const author=document.createElement("b");
-    author.textContent=m.name||"Участник";
-    const content=document.createElement("div");
-    content.textContent=m.text||"";
+    const author=document.createElement("b");author.textContent=m.name||"Участник";
+    const content=document.createElement("div");content.textContent=m.text||"";
     const time=document.createElement("small");
     time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleString("ru-RU"):"";
-    item.append(author,content,time);
-    box.append(item);
+    item.append(author,content,time);box.append(item);
    });
    box.scrollTop=box.scrollHeight;
   },e=>$("messages").textContent=e.message));
@@ -252,17 +221,15 @@ onAuthStateChanged(auth,async user=>{
 function renderIncome(){
  const list=entries.filter(x=>x.day===$("day").value);
  const total=list.reduce((s,x)=>s+Number(x.amount||0),0);
- const tax=Math.round(total*.13*100)/100;
+ const tax=total*.13;
  $("total").textContent=money(total);
  $("tax").textContent=money(tax);
  $("net").textContent=money(total-tax);
  $("share").textContent=money((total-tax)/4);
- const box=$("entries");
- box.replaceChildren();
+ const box=$("entries");box.replaceChildren();
  if(!list.length){box.textContent="За этот день взносов пока нет";return}
  list.forEach(x=>{
-  const line=document.createElement("div");
-  line.className="row";
+  const line=document.createElement("div");line.className="row";
   const a=document.createElement("span");a.textContent=x.name;
   const b=document.createElement("b");b.textContent=money(x.amount);
   line.append(a,b);box.append(line);
@@ -278,8 +245,7 @@ $("addIncome").onclick=async()=>{
    uid:auth.currentUser.uid,name:me,amount,day:$("day").value,
    createdAt:serverTimestamp()
   });
-  $("amount").value="";
-  $("incomeMsg").textContent="Доход добавлен";
+  $("amount").value="";$("incomeMsg").textContent="Доход добавлен";
  }catch(e){$("incomeMsg").textContent=e.message}
 };
 
@@ -287,82 +253,153 @@ $("sendMessage").onclick=async()=>{
  try{
   const text=$("chatInput").value.trim();
   if(!text)return;
-  $("sendMessage").disabled=true;
   await addDoc(collection(db,"messages"),{
    uid:auth.currentUser.uid,name:me,text,createdAt:serverTimestamp()
   });
-  $("chatInput").value="";
-  $("chatMsg").textContent="";
+  $("chatInput").value="";$("chatMsg").textContent="";
  }catch(e){$("chatMsg").textContent=e.message}
- finally{$("sendMessage").disabled=false}
 };
 $("chatInput").addEventListener("keydown",e=>{
  if(e.key==="Enter")$("sendMessage").click();
 });
 
-function renderDebts(){
- const balances={};
- debts.forEach(d=>{
-  if(!names.includes(d.debtor)||!names.includes(d.creditor))return;
-  if(d.debtor===d.creditor)return;
-  const key=[d.debtor,d.creditor].sort().join("|");
-  if(!balances[key])balances[key]={a:[d.debtor,d.creditor].sort()[0],b:[d.debtor,d.creditor].sort()[1],value:0};
-  const item=balances[key];
-  item.value+=(d.debtor===item.a?1:-1)*Number(d.amount||0);
- });
- const summary=$("debtSummary");
- summary.replaceChildren();
- let count=0;
- Object.values(balances).forEach(item=>{
-  if(Math.abs(item.value)<0.001)return;
-  const owes=item.value>0?item.a:item.b;
-  const receives=item.value>0?item.b:item.a;
-  if(owes!==me&&receives!==me)return;
-  count++;
-  const line=document.createElement("div");
-  line.className="card";
-  const title=document.createElement("b");
-  title.textContent=owes===me?"Ты должен "+receives:receives+" должен тебе";
-  const amount=document.createElement("div");
-  amount.className="big "+(owes===me?"negative":"positive");
-  amount.textContent=money(Math.abs(item.value));
-  line.append(title,amount);
-  summary.append(line);
- });
- if(!count)summary.textContent="У тебя нет непогашенных долгов";
+/* Считает общий баланс каждого участника */
+function calculateBalances(){
+ const balance=Object.fromEntries(names.map(n=>[n,0]));
+ const gross=Object.fromEntries(names.map(n=>[n,0]));
 
- const history=$("debtHistory");
- history.replaceChildren();
- const mine=debts.filter(d=>d.debtor===me||d.creditor===me)
-  .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
- if(!mine.length){history.textContent="Записей пока нет";return}
- mine.forEach(d=>{
-  const line=document.createElement("div");
-  line.className="row";
-  const label=document.createElement("span");
-  label.textContent=d.debtor+" → "+d.creditor+(d.note?" · "+d.note:"");
-  const amount=document.createElement("b");
-  amount.textContent=money(d.amount);
-  line.append(label,amount);history.append(line);
+ entries.forEach(e=>{
+  if(names.includes(e.name))gross[e.name]+=Number(e.amount||0);
+ });
+
+ const total=Object.values(gross).reduce((a,b)=>a+b,0);
+ const share=total*.87/4;
+
+ names.forEach(n=>balance[n]+=gross[n]*.87-share);
+
+ /* Ранее внесённые вручную долги тоже учитываются */
+ debts.forEach(d=>{
+  if(names.includes(d.debtor)&&names.includes(d.creditor)){
+   balance[d.debtor]-=Number(d.amount||0);
+   balance[d.creditor]+=Number(d.amount||0);
+  }
+ });
+
+ /* Подтверждённая выплата уменьшает долг */
+ payments.forEach(p=>{
+  if(names.includes(p.fromName)&&names.includes(p.toName)){
+   balance[p.fromName]+=Number(p.amount||0);
+   balance[p.toName]-=Number(p.amount||0);
+  }
+ });
+ return balance;
+}
+
+/* Преобразует общие балансы в пары должник → получатель */
+function calculatePairs(){
+ const balance=calculateBalances();
+ const creditors=names.filter(n=>balance[n]>0.005)
+  .map(n=>({name:n,value:balance[n]}));
+ const debtors=names.filter(n=>balance[n]<-0.005)
+  .map(n=>({name:n,value:-balance[n]}));
+ const pairs=[];
+
+ let i=0,j=0;
+ while(i<debtors.length&&j<creditors.length){
+  const amount=Math.min(debtors[i].value,creditors[j].value);
+  if(amount>0.005){
+   pairs.push({
+    from:debtors[i].name,
+    to:creditors[j].name,
+    amount
+   });
+  }
+  debtors[i].value-=amount;
+  creditors[j].value-=amount;
+  if(debtors[i].value<0.005)i++;
+  if(creditors[j].value<0.005)j++;
+ }
+ return pairs;
+}
+
+function renderDebts(){
+ const box=$("debtSummary");box.replaceChildren();
+ const pairs=calculatePairs().filter(p=>p.from===me||p.to===me);
+ if(!pairs.length){
+  box.textContent="У тебя нет непогашенных долгов";
+  return;
+ }
+ pairs.forEach(p=>{
+  const card=document.createElement("div");card.className="card";
+  const title=document.createElement("b");
+  title.textContent=p.from===me?"Ты должен "+p.to:p.from+" должен тебе";
+  const amount=document.createElement("div");
+  amount.className="big "+(p.from===me?"negative":"positive");
+  amount.textContent=money(p.amount);
+  card.append(title,amount);
+
+  /* Только получатель может подтвердить получение денег */
+  if(p.to===me){
+   const input=document.createElement("input");
+   input.type="number";input.min="0.01";input.max=p.amount;
+   input.placeholder="Сколько получил от "+p.from+"?";
+   const btn=document.createElement("button");
+   btn.textContent="Подтвердить выплату";
+   btn.onclick=()=>confirmPayment(p,input,btn);
+   card.append(input,btn);
+  }
+  box.append(card);
  });
 }
 
-$("addDebt").onclick=async()=>{
+async function confirmPayment(pair,input,button){
  try{
-  const debtor=$("debtor").value;
-  const creditor=$("creditor").value;
-  const amount=Number($("debtAmount").value);
-  if(debtor===creditor)throw Error("Выбери двух разных сотрудников");
+  const amount=Number(input.value);
   if(!Number.isFinite(amount)||amount<=0)throw Error("Введи сумму больше нуля");
-  await addDoc(collection(db,"debts"),{
-   debtor,creditor,amount,note:$("debtNote").value.trim(),
-   uid:auth.currentUser.uid,createdAt:serverTimestamp()
+  if(amount>pair.amount+0.001)throw Error("Сумма больше текущего долга");
+  button.disabled=true;
+
+  const batch=writeBatch(db);
+  const paymentRef=doc(collection(db,"payments"));
+  const messageRef=doc(collection(db,"messages"));
+
+  batch.set(paymentRef,{
+   fromName:pair.from,
+   toName:pair.to,
+   amount,
+   toUid:auth.currentUser.uid,
+   uid:auth.currentUser.uid,
+   createdAt:serverTimestamp()
   });
-  $("debtAmount").value="";
-  $("debtNote").value="";
-  $("debtMsg").textContent="Долг записан. Баланс пересчитан.";
- }catch(e){$("debtMsg").textContent=e.message}
-};
+
+  batch.set(messageRef,{
+   uid:auth.currentUser.uid,
+   name:"Система",
+   text:`${me} подтвердил получение ${money(amount)} от ${pair.from}. Выплата учтена.`,
+   createdAt:serverTimestamp()
+  });
+
+  await batch.commit();
+ }catch(e){
+  alert(e.message);
+  button.disabled=false;
+ }
+}
+
+function renderPaymentHistory(){
+ const box=$("paymentHistory");box.replaceChildren();
+ const mine=payments
+  .filter(p=>p.fromName===me||p.toName===me)
+  .sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
+ if(!mine.length){box.textContent="Подтверждённых выплат пока нет";return}
+ mine.forEach(p=>{
+  const line=document.createElement("div");line.className="row";
+  const label=document.createElement("span");
+  label.textContent=p.fromName+" → "+p.toName;
+  const amount=document.createElement("b");amount.textContent=money(p.amount);
+  line.append(label,amount);box.append(line);
+ });
+}
 </script>
 </body>
 </html>
